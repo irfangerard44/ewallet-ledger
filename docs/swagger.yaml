@@ -1,0 +1,324 @@
+definitions:
+  transaction.CreateTransactionRequest:
+    properties:
+      amount:
+        type: integer
+      reference_id:
+        type: string
+      type:
+        description: TOPUP, TRANSFER, WITHDRAW
+        type: string
+    type: object
+  transaction.TransactionResponse:
+    properties:
+      amount:
+        type: integer
+      created_at:
+        type: string
+      id:
+        type: string
+      reference_id:
+        type: string
+      status:
+        type: string
+      type:
+        type: string
+      updated_at:
+        type: string
+      wallet_id:
+        type: string
+    type: object
+  user.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  user.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  user.LoginResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/user.UserResponse'
+    type: object
+  user.RegisterRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  user.UserResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  wallet.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  wallet.TopUpRequest:
+    properties:
+      amount:
+        type: integer
+    type: object
+  wallet.TransferRequest:
+    properties:
+      amount:
+        type: integer
+      to_wallet_id:
+        type: string
+    required:
+    - amount
+    - to_wallet_id
+    type: object
+  wallet.WalletResponse:
+    properties:
+      balance:
+        type: integer
+      currency:
+        type: string
+      id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  wallet.WithdrawRequest:
+    properties:
+      amount:
+        type: integer
+    required:
+    - amount
+    type: object
+info:
+  contact: {}
+paths:
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Login with email & password
+      parameters:
+      - description: Login info
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/user.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user.LoginResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/user.ErrorResponse'
+      summary: Login
+      tags:
+      - Users
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account
+      parameters:
+      - description: User info
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/user.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user.ErrorResponse'
+      summary: Register new user
+      tags:
+      - Users
+  /transactions:
+    post:
+      consumes:
+      - application/json
+      description: Create TOPUP, TRANSFER, or WITHDRAW transaction
+      parameters:
+      - description: Bearer token
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Transaction payload
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/transaction.CreateTransactionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transaction.TransactionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a transaction
+      tags:
+      - Transactions
+  /wallet/balance:
+    get:
+      description: Get current wallet balance of the user
+      parameters:
+      - description: Bearer token
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/wallet.WalletResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/wallet.ErrorResponse'
+      summary: Get wallet balance
+      tags:
+      - Wallet
+  /wallet/topup:
+    post:
+      consumes:
+      - application/json
+      description: Top up wallet balance for a user
+      parameters:
+      - description: Bearer token
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: TopUp Amount
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/wallet.TopUpRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/wallet.WalletResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/wallet.ErrorResponse'
+      summary: Top up wallet
+      tags:
+      - Wallet
+  /wallet/transfer:
+    post:
+      consumes:
+      - application/json
+      description: Top up wallet balance for a user
+      parameters:
+      - description: Bearer token
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: TopUp Amount
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/wallet.TransferRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/wallet.WalletResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/wallet.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/wallet.ErrorResponse'
+      summary: Top up wallet
+      tags:
+      - Wallet
+  /wallet/withdraw:
+    post:
+      consumes:
+      - application/json
+      description: Withdraw balance from user's wallet
+      parameters:
+      - description: Bearer token
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Withdraw Amount
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/wallet.WithdrawRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/wallet.WalletResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/wallet.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/wallet.ErrorResponse'
+      summary: Withdraw from wallet
+      tags:
+      - Wallet
+swagger: "2.0"

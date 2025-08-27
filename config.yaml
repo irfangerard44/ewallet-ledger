@@ -1,0 +1,11 @@
+server:
+  port: 8080
+  grpc: 8001
+
+database:
+  url: "postgres://postgres:rahasia@localhost:5432/ewallet-ledger?sslmode=disable"
+  max_connections: 100
+  min_connections: 2
+jwt:
+  secret: "supersecret123"
+  ttl: 24h

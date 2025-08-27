@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package ewallet;
+
+option go_package = "ewallet-ledger/proto";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service UserService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+}
+
+message RegisterRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+}
+
+message RegisterResponse {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  string token = 4;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  string token = 4;
+}
+
+service WalletService {
+  rpc TopUp(TopUpRequest) returns (WalletResponse);
+  rpc Withdraw(WithdrawRequest) returns (WalletResponse);
+  rpc Transfer(TransferRequest) returns (TransferResponse);
+}
+
+message TopUpRequest {
+  string wallet_id = 1;
+  int64 amount = 2;
+}
+
+message WithdrawRequest {
+  string wallet_id = 1;
+  int64 amount = 2;
+}
+
+message TransferRequest {
+  string from_wallet_id = 1;
+  string to_wallet_id = 2;
+  int64 amount = 3;
+}
+
+message WalletResponse {
+  string id = 1;
+  int64 balance = 2;
+}
+
+message TransferResponse {
+  string from_wallet_id = 1;
+  string to_wallet_id = 2;
+  int64 amount = 3;
+  int64 from_wallet_balance = 4;
+  int64 to_wallet_balance = 5;
+}
